@@ -545,7 +545,39 @@ function ocModelBadges(i, el) {
 }
 function ocFitModelMenu(el) {
   try {
-    if (!el || el.dataset.ocFit === "1") return;
+    if (!el || el.dataset.ocGuard !== "1") {
+      // mount guard: the popper positions the panel one frame AFTER mount;
+      // the unpositioned first frame paints at the top of the window and
+      // steals the opening click into the tab bar (2026-10-30 blip: tab
+      // disappears + session/model switches). Hide + de-target until placed.
+      if (el) {
+        el.dataset.ocGuard = "1";
+        el.style.visibility = "hidden";
+        el.style.pointerEvents = "none";
+        let n = 0;
+        const show = () => {
+          try {
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && (r.top > 2 || n >= 12)) {
+              el.style.visibility = "";
+              el.style.pointerEvents = "";
+              return;
+            }
+            if (++n <= 12) requestAnimationFrame(show);
+            else {
+              el.style.visibility = "";
+              el.style.pointerEvents = "";
+            }
+          } catch {
+            el.style.visibility = "";
+            el.style.pointerEvents = "";
+          }
+        };
+        requestAnimationFrame(show);
+      }
+    }
+    try {
+      if (!el || el.dataset.ocFit === "1") return;
     requestAnimationFrame(() => {
       try {
         if (!el.isConnected) return;
@@ -562,6 +594,7 @@ function ocFitModelMenu(el) {
         }
       } catch {}
     });
+    } catch {}
   } catch {}
 }
 ${MB_MARKER_END}`;
