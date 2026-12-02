@@ -215,10 +215,16 @@ function cssBlock() {
    here. (Canary tints removed 2026-10-05 after identification.) */
 ${MENU_WIDTH_REM ? `.oc-model-menu {
   width: ${MENU_WIDTH_REM}rem !important;
-  max-height: min(70vh, 50rem) !important;
+  /* 50vh cap (not 70vh): the stock popper FLIPS the panel above its anchor
+     when it would not fit below. At the Home hero the anchor sits ~40% down,
+     so a 70vh panel flips up, covers the cursor + first rows, and the opening
+     click selects a model (the "blip": model changes + fresh state). 50vh
+     fits below the 40%-down anchor, so the popper keeps it below. The
+     ocFitModelMenu clamp handles any residual overflow. */
+  max-height: min(50vh, 42rem) !important;
 }
 .oc-model-menu [class*="max-h-[220px]"] {
-  max-height: min(60vh, 42rem) !important;
+  max-height: min(45vh, 38rem) !important;
 }` : "/* oc-model-menu: stock width - no override (user picked the original 284px) */"}
 
 ${CSS_MARKER_END}`;
