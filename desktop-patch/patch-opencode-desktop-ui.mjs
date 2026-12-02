@@ -543,6 +543,27 @@ function ocModelBadges(i, el) {
     }
   } catch {}
 }
+function ocFitModelMenu(el) {
+  try {
+    if (!el || el.dataset.ocFit === "1") return;
+    requestAnimationFrame(() => {
+      try {
+        if (!el.isConnected) return;
+        el.dataset.ocFit = "1";
+        const r = el.getBoundingClientRect();
+        if (r.height < 40) return; // not laid out yet; a later row render retries
+        if (r.bottom > window.innerHeight + 1) {
+          // anchor sits low (Home hero): clamp the panel to the space that is
+          // actually there - the stock popper places downward and never flips
+          const fit = Math.max(280, window.innerHeight - r.top - 12) + "px";
+          el.style.maxHeight = fit;
+          const inner = el.querySelector('[class*="max-h-[220px]"]');
+          if (inner) inner.style.maxHeight = fit;
+        }
+      } catch {}
+    });
+  } catch {}
+}
 ${MB_MARKER_END}`;
 }
 
@@ -1004,12 +1025,13 @@ function applyModelMenu(file, label) {
   const insNeedle = "insert(_el$13, () => item.name);";
   // idempotency: strip any previous badge call first
   js = js.split("\n ocModelBadges(item, _el$13);").join("");
+  js = js.split("\n ocFitModelMenu(_el$13.closest(\".oc-model-menu\"));").join("");
   const iIdx = js.indexOf(insNeedle, nIdx);
   if (iIdx === -1 || iIdx - nIdx > 200) {
     throw new Error(`${label}: row name insert not found near anchor; re-derive`);
   }
   const insertEnd = iIdx + insNeedle.length;
-  js = js.slice(0, insertEnd) + "\n ocModelBadges(item, _el$13);" + js.slice(insertEnd);
+  js = js.slice(0, insertEnd) + "\n ocModelBadges(item, _el$13);\n ocFitModelMenu(_el$13.closest(\".oc-model-menu\"));" + js.slice(insertEnd);
 
   if (js.split("ocModelBadges(item, _el$13)").length - 1 !== 1) {
     throw new Error("model menu badge call not wired exactly once");
